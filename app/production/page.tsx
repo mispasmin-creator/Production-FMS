@@ -91,6 +91,11 @@ interface CompositionItem {
 const JOBCARDS_TABLE = "jobcards"
 const KYC_TABLE = "kyc"
 const ACTUAL_PRODUCTION_TABLE = "actual_production"
+
+// Lowercase + collapse all whitespace (incl. non-breaking spaces / tabs) so
+// names like "Pasheat-CLC PP Bags 25 Kg" match the exclusion list.
+const normalizeMaterialName = (name: unknown) =>
+  String(name ?? "").replace(/\s+/g, " ").trim().toLowerCase()
 const PRODUCTION_TABLE = "production"
 const COSTING_RESPONSE_TABLE = "costing_response"
 
@@ -1822,7 +1827,7 @@ export default function ProductionPage() {
             const activeMaterials = isAdmin ? editedViewingMaterials : viewingMaterials?.materials || [];
 
             const totalQty = activeMaterials.reduce((sum, material) => {
-              const nameLower = (material.name || "").trim().toLowerCase();
+              const nameLower = normalizeMaterialName(material.name);
               if (
                 nameLower === "shmp" ||
                 nameLower === "ppf" ||
@@ -1873,6 +1878,12 @@ export default function ProductionPage() {
             const pp25Qty = pp25 ? (Number(pp25.quantity) || 0) : 0;
             const pp50Qty = pp50 ? (Number(pp50.quantity) || 0) : 0;
             const pp25kgQty = pp25kg ? (Number(pp25kg.quantity) || 0) : 0;
+            const pasheatBag = activeMaterials.find(m => normalizeMaterialName(m.name) === "pasheat-clc pp bags 25 kg");
+            const pasheatBagQty = pasheatBag ? (Number(pasheatBag.quantity) || 0) : 0;
+            const ppBagR = activeMaterials.find(m => normalizeMaterialName(m.name) === "pp bag r - 25");
+            const ppBagRQty = ppBagR ? (Number(ppBagR.quantity) || 0) : 0;
+            const ppBagB = activeMaterials.find(m => normalizeMaterialName(m.name) === "pp bag b - 25");
+            const ppBagBQty = ppBagB ? (Number(ppBagB.quantity) || 0) : 0;
             const shmpQty = shmp ? (Number(shmp.quantity) || 0) : 0;
             const ppfQty = ppf ? (Number(ppf.quantity) || 0) : 0;
             const ffbFlowQty = ffbFlow ? (Number(ffbFlow.quantity) || 0) : 0;
@@ -1884,9 +1895,27 @@ export default function ProductionPage() {
                   <span>Total Qty :</span>
                   <span>{totalQty.toFixed(2)}</span>
                 </div>
-                {(pp25Qty > 0 || pp50Qty > 0 || pp25kgQty > 0) && (
+                {(pp25Qty > 0 || pp50Qty > 0 || pp25kgQty > 0 || pasheatBagQty > 0 || ppBagRQty > 0 || ppBagBQty > 0) && (
                   <div className="space-y-1 pt-1">
                     <div className="text-xs text-slate-400 uppercase tracking-wider font-bold">Packaging Bags</div>
+                    {ppBagRQty > 0 && (
+                      <div className="flex justify-between text-slate-600 font-medium pl-2">
+                        <span>PP BAG R - 25:</span>
+                        <span>{ppBagRQty}</span>
+                      </div>
+                    )}
+                    {ppBagBQty > 0 && (
+                      <div className="flex justify-between text-slate-600 font-medium pl-2">
+                        <span>PP BAG B - 25:</span>
+                        <span>{ppBagBQty}</span>
+                      </div>
+                    )}
+                    {pasheatBagQty > 0 && (
+                      <div className="flex justify-between text-slate-600 font-medium pl-2">
+                        <span>Pasheat-CLC PP Bags 25 Kg:</span>
+                        <span>{pasheatBagQty}</span>
+                      </div>
+                    )}
                     {pp25Qty > 0 && (
                       <div className="flex justify-between text-slate-600 font-medium pl-2">
                         <span>PP Bag (25 kgs):</span>
@@ -2193,7 +2222,7 @@ export default function ProductionPage() {
                         const activeMaterials = formData.rawMaterials;
 
                         const totalQty = activeMaterials.reduce((sum, material) => {
-                          const nameLower = (material.name || "").trim().toLowerCase();
+                          const nameLower = normalizeMaterialName(material.name);
                           if (
                             nameLower === "shmp" ||
                             nameLower === "ppf" ||
@@ -2242,6 +2271,12 @@ export default function ProductionPage() {
                         const pp25Qty = pp25 ? (Number(pp25.quantity) || 0) : 0;
                         const pp50Qty = pp50 ? (Number(pp50.quantity) || 0) : 0;
                         const pp25kgQty = pp25kg ? (Number(pp25kg.quantity) || 0) : 0;
+                        const pasheatBag = activeMaterials.find(m => normalizeMaterialName(m.name) === "pasheat-clc pp bags 25 kg");
+                        const pasheatBagQty = pasheatBag ? (Number(pasheatBag.quantity) || 0) : 0;
+                        const ppBagR = activeMaterials.find(m => normalizeMaterialName(m.name) === "pp bag r - 25");
+                        const ppBagRQty = ppBagR ? (Number(ppBagR.quantity) || 0) : 0;
+                        const ppBagB = activeMaterials.find(m => normalizeMaterialName(m.name) === "pp bag b - 25");
+                        const ppBagBQty = ppBagB ? (Number(ppBagB.quantity) || 0) : 0;
                         const shmpQty = shmp ? (Number(shmp.quantity) || 0) : 0;
                         const ppfQty = ppf ? (Number(ppf.quantity) || 0) : 0;
                         const ffbFlowQty = ffbFlow ? (Number(ffbFlow.quantity) || 0) : 0;
@@ -2253,9 +2288,27 @@ export default function ProductionPage() {
                               <span>Total Qty :</span>
                               <span>{totalQty.toFixed(2)}</span>
                             </div>
-                            {(pp25Qty > 0 || pp50Qty > 0 || pp25kgQty > 0) && (
+                            {(pp25Qty > 0 || pp50Qty > 0 || pp25kgQty > 0 || pasheatBagQty > 0 || ppBagRQty > 0 || ppBagBQty > 0) && (
                               <div className="space-y-1 pt-1">
                                 <div className="text-xs text-slate-400 uppercase tracking-wider font-bold">Packaging Bags</div>
+                                {ppBagRQty > 0 && (
+                                  <div className="flex justify-between text-slate-600 font-medium pl-2">
+                                    <span>PP BAG R - 25:</span>
+                                    <span>{ppBagRQty}</span>
+                                  </div>
+                                )}
+                                {ppBagBQty > 0 && (
+                                  <div className="flex justify-between text-slate-600 font-medium pl-2">
+                                    <span>PP BAG B - 25:</span>
+                                    <span>{ppBagBQty}</span>
+                                  </div>
+                                )}
+                                {pasheatBagQty > 0 && (
+                                  <div className="flex justify-between text-slate-600 font-medium pl-2">
+                                    <span>Pasheat-CLC PP Bags 25 Kg:</span>
+                                    <span>{pasheatBagQty}</span>
+                                  </div>
+                                )}
                                 {pp25Qty > 0 && (
                                   <div className="flex justify-between text-slate-600 font-medium pl-2">
                                     <span>PP Bag (25 kgs):</span>
