@@ -56,6 +56,8 @@ interface SampleItem {
   sampleTestImageUrl?: string
   sampleTestRemarks?: string
   sampleTestCompletedAt?: string
+  // Planned = when Management sent it for a sample test
+  plannedDate?: string
   // Composition for display
   rmValues: { rm: string; qty: number; cost: number }[]
 }
@@ -223,7 +225,10 @@ export default function SampleTestPage() {
           sampleTestImageUrl: row["Sample Test Image URL"],
           sampleTestRemarks: row["Sample Test Remarks"],
           sampleTestCompletedAt: row["Sample Test Completed At"] 
-            ? format(new Date(row["Sample Test Completed At"]), "dd/MM/yy HH:mm")
+            ? format(new Date(row["Sample Test Completed At"]), "dd/MM/yyyy HH:mm:ss")
+            : undefined,
+          plannedDate: row["Management Approved At"]
+            ? format(new Date(row["Management Approved At"]), "dd/MM/yyyy HH:mm:ss")
             : undefined,
           rmValues
         }
@@ -421,6 +426,7 @@ export default function SampleTestPage() {
                          <TableHead>Party Name</TableHead>
                          <TableHead>Product Name</TableHead>
                          <TableHead>Qty</TableHead>
+                         <TableHead>Planned Date</TableHead>
                          <TableHead className="text-right">Action</TableHead>
                        </TableRow>
                      </TableHeader>
@@ -434,6 +440,7 @@ export default function SampleTestPage() {
                            <TableCell className="font-medium text-slate-700">{item.partyName || "-"}</TableCell>
                            <TableCell className="font-semibold text-slate-900">{item.productName}</TableCell>
                            <TableCell className="font-medium text-slate-700">{item.orderQuantity || "-"}</TableCell>
+                           <TableCell className="font-medium text-slate-700">{item.plannedDate || "-"}</TableCell>
                            <TableCell className="text-right">
                              <Button
                                onClick={() => openTestDialog(item)}
@@ -463,14 +470,15 @@ export default function SampleTestPage() {
                        <TableHead>Product Name</TableHead>
                        <TableHead>Qty</TableHead>
                        <TableHead>Result</TableHead>
-                       <TableHead>Completed At</TableHead>
+                       <TableHead>Planned Date</TableHead>
+                       <TableHead>Actual Date</TableHead>
                        <TableHead className="text-right">Details</TableHead>
                      </TableRow>
                    </TableHeader>
                    <TableBody>
                      {filteredHistory.length === 0 ? (
                        <TableRow>
-                         <TableCell colSpan={10} className="text-center py-12 text-sm text-slate-400 italic">
+                         <TableCell colSpan={11} className="text-center py-12 text-sm text-slate-400 italic">
                            No test history found.
                          </TableCell>
                        </TableRow>
@@ -489,7 +497,8 @@ export default function SampleTestPage() {
                                 {item.sampleTestStatus}
                               </Badge>
                            </TableCell>
-                           <TableCell className="text-slate-500">{item.sampleTestCompletedAt}</TableCell>
+                           <TableCell className="text-slate-500">{item.plannedDate || "-"}</TableCell>
+                           <TableCell className="text-slate-500">{item.sampleTestCompletedAt || "-"}</TableCell>
                            <TableCell className="text-right">
                               <Button variant="ghost" size="icon" onClick={() => openTestDialog(item)}>
                                  <Eye className="h-5 w-5 text-slate-400" />

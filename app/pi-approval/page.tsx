@@ -134,6 +134,7 @@ const PENDING_COLUMNS_META = [
   { header: "Party Name", dataKey: "partyName", toggleable: true },
   { header: "Product Name", dataKey: "productName", toggleable: true },
   { header: "Qty", dataKey: "orderQuantity", toggleable: true },
+  { header: "Planned Date", dataKey: "planned1", toggleable: true },
   { header: "Lab Status", dataKey: "labStatus", toggleable: true },
   { header: "Lab Date", dataKey: "actual2", toggleable: true },
   { header: "Alumina % (Lab)", dataKey: "aluminaActual", toggleable: true },
@@ -153,7 +154,8 @@ const HISTORY_COLUMNS_META = [
   { header: "Product Name", dataKey: "productName", toggleable: true },
   { header: "Qty", dataKey: "orderQuantity", toggleable: true },
   { header: "Lab Date", dataKey: "actual2", toggleable: true },
-  { header: "Approved At", dataKey: "piApprovedAt", toggleable: true },
+  { header: "Planned Date", dataKey: "planned1", toggleable: true },
+  { header: "Actual Date", dataKey: "piApprovedAt", toggleable: true },
   { header: "PI Remarks", dataKey: "piRemarks", toggleable: true },
 ];
 
@@ -341,13 +343,13 @@ export default function PIApprovalPage() {
           ap: Number(row["AP"] || 0),
           aluminaActual: row["Alumina Percentage %"] ? String(row["Alumina Percentage %"]) : "",
           ironActual: row["Iron Percentage %"] ? String(row["Iron Percentage %"]) : "",
-          planned1: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yy") : null,
-          actual2: row["Actual 2"] ? format(new Date(row["Actual 2"]), "dd/MM/yy HH:mm") : null,
+          planned1: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yyyy HH:mm:ss") : null,
+          actual2: row["Actual 2"] ? format(new Date(row["Actual 2"]), "dd/MM/yyyy HH:mm:ss") : null,
           piApprovalStatus: row["PI Approval Status"] || "",
           status: String(row["Status"] || ""),
           piRemarks: row["PI Remarks"] || "",
           piApprovedAt: row["PI Approved At"]
-            ? format(new Date(row["PI Approved At"]), "dd/MM/yy HH:mm")
+            ? format(new Date(row["PI Approved At"]), "dd/MM/yyyy HH:mm:ss")
             : null,
           expectedValues,
           rmValues,

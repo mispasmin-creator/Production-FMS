@@ -27,7 +27,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { supabase, dispatchSupabase, purchaseSupabase, inventorySupabase } from "@/lib/supabase";
 import { useAuth, FIRM_MAP } from "@/lib/auth";
-import { cn } from "@/lib/utils"; 
+import { cn, formatDateTime } from "@/lib/utils"; 
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -240,7 +240,8 @@ const HISTORY_COLUMNS_META = [
     alwaysVisible: true,
     toggleable: false,
   },
-  { header: "Timestamp", dataKey: "timestamp", toggleable: true },
+  { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
+  { header: "Actual Date", dataKey: "timestamp", toggleable: true },
   { header: "ID", dataKey: "id", toggleable: true },
   { header: "Order Line ID", dataKey: "orderReceiptId", toggleable: true },
   { header: "Firm Name", dataKey: "firmName", toggleable: true },
@@ -1928,7 +1929,7 @@ export default function CheckPage() {
       body: [
         ["Delivery Order No.", selectedCheck?.deliveryOrderNo || "N/A"],
         ["Product Name", selectedCheck?.productName || "N/A"],
-        ["Planned Date", selectedCheck?.plannedDate || "N/A"],
+        ["Planned Date", formatDateTime(selectedCheck?.plannedDate) || "N/A"],
       ],
       headStyles: { fillColor: [107, 110, 48] },
     });
@@ -2514,6 +2515,8 @@ export default function CheckPage() {
                                         </DropdownMenuItem>
                                       </DropdownMenuContent>
                                     </DropdownMenu>
+                                  ) : col.dataKey === "plannedDate" ? (
+                                    formatDateTime(item.plannedDate) || "-"
                                   ) : col.dataKey === "priority" ? (
                                     <Badge
                                       className={
@@ -2672,6 +2675,8 @@ export default function CheckPage() {
                                       <Edit className="h-4 w-4 mr-1" /> Revise
                                     </Button>
                                     )
+                                  ) : col.dataKey === "plannedDate" ? (
+                                    formatDateTime(item.plannedDate) || "-"
                                   ) : col.dataKey === "rawMaterials" ? (
                                     <Button
                                       variant="outline"
@@ -3102,7 +3107,7 @@ export default function CheckPage() {
               <div>
                 <Label className="text-xs text-gray-500">Planned Date</Label>
                 <Input
-                  value={selectedCheck?.plannedDate || "-"}
+                  value={formatDateTime(selectedCheck?.plannedDate) || "-"}
                   readOnly
                   className="bg-gray-50 mt-1"
                 />

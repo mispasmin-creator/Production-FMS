@@ -151,7 +151,8 @@ const HISTORY_COLUMNS_META = [
   { header: "Qty", dataKey: "orderQuantity", toggleable: true },
   { header: "GP% Actual", dataKey: "gpActual", toggleable: true },
   { header: "Total Cost", dataKey: "materialCostActual", toggleable: true },
-  { header: "Approved At", dataKey: "managementApprovedAt", toggleable: true },
+  { header: "Planned Date", dataKey: "piApprovedAt", toggleable: true },
+  { header: "Actual Date", dataKey: "managementApprovedAt", toggleable: true },
   { header: "Management Remarks", dataKey: "managementRemarks", toggleable: true },
 ];
 
@@ -325,17 +326,17 @@ export default function ManagementApp() {
           variableCost: Number(row["VARIABLE COST"] || 0),
           aluminaActual: row["Alumina Percentage %"] ? String(row["Alumina Percentage %"]) : "",
           ironActual: row["Iron Percentage %"] ? String(row["Iron Percentage %"]) : "",
-          planned1: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yy") : null,
-          actual2: row["Actual 2"] ? format(new Date(row["Actual 2"]), "dd/MM/yy HH:mm") : null,
+          planned1: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yyyy HH:mm:ss") : null,
+          actual2: row["Actual 2"] ? format(new Date(row["Actual 2"]), "dd/MM/yyyy HH:mm:ss") : null,
           piApprovalStatus: row["PI Approval Status"] || "",
           piRemarks: row["PI Remarks"] || "",
           piApprovedAt: row["PI Approved At"]
-            ? format(new Date(row["PI Approved At"]), "dd/MM/yy HH:mm")
+            ? format(new Date(row["PI Approved At"]), "dd/MM/yyyy HH:mm:ss")
             : null,
           managementApprovalStatus: row["Management Approval Status"] || "",
           managementRemarks: row["Management Remarks"] || "",
           managementApprovedAt: row["Management Approved At"]
-            ? format(new Date(row["Management Approved At"]), "dd/MM/yy HH:mm")
+            ? format(new Date(row["Management Approved At"]), "dd/MM/yyyy HH:mm:ss")
             : null,
           expectedValues,
           rmValues,

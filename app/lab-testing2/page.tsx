@@ -122,7 +122,8 @@ const PENDING_COLUMNS_META = [
 ]
 
 const HISTORY_COLUMNS_META = [
-  { header: "Completed At", dataKey: "test2CompletedAt", toggleable: true },
+  { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
+  { header: "Actual Date", dataKey: "test2CompletedAt", toggleable: true },
   { header: "ID", dataKey: "productionId", toggleable: true },
   { header: "Job Card No.", dataKey: "jobCardNo", alwaysVisible: true, toggleable: false },
   { header: "Firm Name", dataKey: "firmName", toggleable: true },
@@ -388,7 +389,7 @@ export default function LabTesting2Page() {
           const costingInfo = {
             compositionNo: row["Composition No."] ? String(row["Composition No."]).trim() : "",
             productName,
-            plannedDate: row["Planned 2"] ? format(new Date(row["Planned 2"]), "dd/MM/yyyy") : "",
+            plannedDate: row["Planned 2"] ? format(new Date(row["Planned 2"]), "dd/MM/yyyy HH:mm:ss") : "",
           }
           costingDataMap.set(makeOrderProductKey(orderNo, productName), costingInfo)
           if (!costingDataMap.has(normalizeKey(orderNo))) costingDataMap.set(normalizeKey(orderNo), costingInfo)
@@ -482,7 +483,9 @@ export default function LabTesting2Page() {
             expectedDeliveryDate: productionRow?.["Expected Delivery Date"] ? format(new Date(productionRow["Expected Delivery Date"]), "dd/MM/yyyy") : "",
             priority: String(productionRow?.["Priority"] || ""),
             dateOfProduction: row.dateOfProduction || "",
-            plannedDate: row.planned3 ? format(new Date(row.planned3), "dd/MM/yyyy") : (costingData.plannedDate || ""),
+            // Lab Test 2's own planned date is Planned2 (Planned3 belongs to the next stage
+            // and is still empty while the record is pending here).
+            plannedDate: row.planned2 ? format(new Date(row.planned2), "dd/MM/yyyy HH:mm:ss") : (costingData.plannedDate || ""),
             supervisorName: String(row.supervisorName || jobCard?.["Supervisor Name"] || ""),
             shift: String(jobCard?.["Shift"] || ""),
             rawMaterials: row.rawMaterials || [],
@@ -553,8 +556,9 @@ export default function LabTesting2Page() {
             ccsAt1100: String(row.ccsAt1100 || ""),
             plcAt1100: String(row.plcAt1100 || ""),
             bdAt1100: String(row.bdAt1100 || ""),
-            test2CompletedAt: row.actual2 ? format(new Date(row.actual2), "dd/MM/yy HH:mm") : (row.actual3 ? format(new Date(row.actual3), "dd/MM/yy HH:mm") : ""),
+            test2CompletedAt: row.actual2 ? format(new Date(row.actual2), "dd/MM/yyyy HH:mm:ss") : (row.actual3 ? format(new Date(row.actual3), "dd/MM/yyyy HH:mm:ss") : ""),
             firmName: String(row.firmName || jobCard?.["Firm Name"] || ""),
+            plannedDate: row.planned2 ? format(new Date(row.planned2), "dd/MM/yyyy HH:mm:ss") : "",
           }
         })
         .sort((a, b) => new Date(b.test2CompletedAt).getTime() - new Date(a.test2CompletedAt).getTime())

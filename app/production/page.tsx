@@ -149,7 +149,8 @@ const PENDING_COLUMNS_META = [
 ]
 
 const HISTORY_COLUMNS_META = [
-  { header: "Timestamp", dataKey: "timestamp", toggleable: true },
+  { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
+  { header: "Actual Date", dataKey: "timestamp", toggleable: true },
   { header: "Row ID", dataKey: "_rowIndex", toggleable: true },
   { header: "ID", dataKey: "productionId", toggleable: true },
   { header: "Job Card No.", dataKey: "jobCardNo", alwaysVisible: true, toggleable: false },
@@ -298,7 +299,7 @@ export default function ProductionPage() {
         return {
           id: row.id,
           jobCardNo: String(row["Job Card No."] || "").trim(),
-          timestamp: row["Timestamp"] ? format(new Date(row["Timestamp"]), "dd/MM/yy HH:mm") : "",
+          timestamp: row["Timestamp"] ? format(new Date(row["Timestamp"]), "dd/MM/yyyy HH:mm:ss") : "",
           firmName: String(row["FIRM Name"] || "").trim(),
           dateOfProduction: row["Date Of Production"] ? format(new Date(row["Date Of Production"]), "dd/MM/yyyy") : "",
           supervisorName: String(row["Name Of Supervisor"] || "").trim(),
@@ -403,7 +404,9 @@ export default function ProductionPage() {
             orderQuantity: Number(row["Quantity"] || 0),
             totalMade: getLiveTotalMade(row["JC-Job Card Number"], row["Firm Name"], Number(row["Total Made"] || 0)),
             dateOfProduction: row["Date Of Production"] ? format(new Date(row["Date Of Production"]), "dd/MM/yyyy") : "",
-            plannedDate: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yy") : "",
+            // "Planned 1" is never written on jobcards; a job card is due for
+            // production from the moment it is created (its Timestamp).
+            plannedDate: (row["Planned 1"] || row["Timestamp"]) ? format(new Date(row["Planned 1"] || row["Timestamp"]), "dd/MM/yyyy HH:mm:ss") : "",
             shift: String(row["Shift"] || ""),
             notes: String(row["Notes"] || ""),
             quantity: Number(row["Quantity"] || 0),
@@ -459,7 +462,8 @@ export default function ProductionPage() {
           productName: productionRecord.productName || "",
           orderQuantity: Number(jobCard?.["Quantity"] || 0),
           quantity: Number(jobCard?.["Quantity"] || 0),
-          plannedDate: "",
+          // Planned = when the job card was created (it is due for production from then)
+          plannedDate: jobCard?.["Timestamp"] ? format(new Date(jobCard["Timestamp"]), "dd/MM/yyyy HH:mm:ss") : "",
           notes: "",
           status: jcStatus,
           cancelQty: cancelQty !== undefined ? cancelQty : 0,
@@ -499,7 +503,7 @@ export default function ProductionPage() {
             productName: String(jc["Product Name"] || ""),
             orderQuantity: jcQty,
             quantity: jcQty,
-            plannedDate: "",
+            plannedDate: jc["Timestamp"] ? format(new Date(jc["Timestamp"]), "dd/MM/yyyy HH:mm:ss") : "",
             notes: String(jc["Notes"] || ""),
             status: "cancelled",
             cancelQty: cancelQty,
@@ -1543,7 +1547,9 @@ export default function ProductionPage() {
                       <TableBody>
                         {filteredHistory.length > 0 ? (
                           filteredHistory.map((item) => (
-                            <TableRow key={item._rowIndex} className="hover:bg-olive-50/50 transition-colors">
+                            // _rowIndex is an actual_production id for real entries but a jobcards id
+                            // for cancelled placeholders, so the two can collide; prefix by source.
+                            <TableRow key={`${item.isCancelledPlaceholder ? "jc" : "ap"}-${item._rowIndex}`} className="hover:bg-olive-50/50 transition-colors">
                               {visibleHistoryColumnsMeta.map((col) => (
                                 <TableCell key={col.dataKey} className="whitespace-nowrap text-sm py-2 px-3">
                                   {col.dataKey === "status" ? (
@@ -1850,7 +1856,9 @@ export default function ProductionPage() {
               return sum + (Number(material.quantity) || 0);
             }, 0);
 
-            const viewedItem = historyProductions.find(item => item._rowIndex === viewingMaterials?.rowId);
+            // Raw materials only exist on real production entries; skip cancelled placeholders,
+            // whose jobcards id can equal an actual_production id.
+            const viewedItem = historyProductions.find(item => !item.isCancelledPlaceholder && item._rowIndex === viewingMaterials?.rowId);
             const fgQuantity = viewedItem ? (Number(viewedItem.actualQuantity) || 0) : 0;
 
             const roundedTotal = Number(totalQty.toFixed(2));

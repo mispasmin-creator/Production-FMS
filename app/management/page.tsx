@@ -125,7 +125,8 @@ const HISTORY_COLUMNS_META = [
   { header: "Quantity", dataKey: "quantityOfFG", toggleable: true },
   { header: "Firm Name", dataKey: "firmName", toggleable: true },
   { header: "Party Name", dataKey: "partyName", toggleable: true },
-  { header: "Approval Date", dataKey: "approvalDate", toggleable: true },
+  { header: "Planned Date", dataKey: "planned4", toggleable: true },
+  { header: "Actual Date", dataKey: "approvalDate", toggleable: true },
   { header: "Remarks", dataKey: "remarks", toggleable: true },
 ]
 
@@ -228,7 +229,7 @@ export default function ManagementApprovalPage() {
           firmName: String(row["FIRM Name"] || jobCard?.["Firm Name"] || ""),
           partyName: String(row["Party Name"] || jobCard?.["Party Name"] || ""),
           quantityOfFG: Number(row["Quantity Of FG"] || jobCard?.["Quantity"] || 0),
-          planned4: formatDateValue(row["Planned4"]),
+          planned4: formatDateValue(row["Planned4"], "dd/MM/yyyy HH:mm:ss"),
           lt1Status: String(hasValue(row["Status2"]) ? row["Status2"] : (jobCard?.["Status 2"] || "-")),
           lt1DateOfTest: hasValue(row["DateOfTest1"]) ? formatDateValue(row["DateOfTest1"]) : formatDateValue(jobCard?.["Date Of Test 1"]),
           lt1TestedBy: String(hasValue(row["TestedBy1"]) ? row["TestedBy1"] : (jobCard?.["Tested By 1"] || "-")),
@@ -246,9 +247,9 @@ export default function ManagementApprovalPage() {
           lt2BdAt1100: String(hasValue(row["BDAt1100C"]) ? row["BDAt1100C"] : (jobCard?.["BD At 1100C"] || "-")),
           lt2CcsAt1100: String(hasValue(row["CCSAt1100C"]) ? row["CCSAt1100C"] : (jobCard?.["CCS At 1100C"] || "-")),
           lt2PlcAt1100: String(hasValue(row["PLCAt1100C"]) ? row["PLCAt1100C"] : (jobCard?.["PLC At 1100C"] || "-")),
-          checkPlanned4: formatDateValue(row["Planned4"]),
-          ctPlannedDate: hasValue(row["Planned3"]) ? formatDateValue(row["Planned3"]) : formatDateValue(jobCard?.["Planned 4"]),
-          ctCompletedDate: hasValue(row["Actual3"]) ? formatDateValue(row["Actual3"]) : formatDateValue(jobCard?.["Actual 4"]),
+          checkPlanned4: formatDateValue(row["Planned4"], "dd/MM/yyyy HH:mm:ss"),
+          ctPlannedDate: hasValue(row["Planned3"]) ? formatDateValue(row["Planned3"], "dd/MM/yyyy HH:mm:ss") : formatDateValue(jobCard?.["Planned 4"], "dd/MM/yyyy HH:mm:ss"),
+          ctCompletedDate: hasValue(row["Actual3"]) ? formatDateValue(row["Actual3"], "dd/MM/yyyy HH:mm:ss") : formatDateValue(jobCard?.["Actual 4"], "dd/MM/yyyy HH:mm:ss"),
           ctStatus: String(hasValue(row["ChemicalStatus"]) ? row["ChemicalStatus"] : (jobCard?.["Status 4"] || "-")),
           ctAluminaPercent: String(hasValue(row["AluminaPct"]) ? row["AluminaPct"] : (jobCard?.["Alumina %"] || "-")),
           ctIronPercent: String(hasValue(row["IronPct"]) ? row["IronPct"] : (jobCard?.["Iron %"] || "-")),
@@ -277,7 +278,7 @@ export default function ManagementApprovalPage() {
         )
         .map((row: any) => ({
           ...buildItem(row),
-          approvalDate: formatDateValue(row["Actual7"] || row["Actual6"] || row["Actual5"] || row["Actual4"], "dd/MM/yy HH:mm"),
+          approvalDate: formatDateValue(row["Actual7"] || row["Actual6"] || row["Actual5"] || row["Actual4"], "dd/MM/yyyy HH:mm:ss"),
           remarks: String(row["Remarks2"] || row["Remarks4"] || row["Remarks3"] || row["Remarks"] || "-"),
         }))
         .sort((a, b) => new Date(b.approvalDate).getTime() - new Date(a.approvalDate).getTime())

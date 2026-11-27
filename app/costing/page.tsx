@@ -19,7 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator"
 import { Toaster } from "@/components/ui/toaster"
 import { supabase, dispatchSupabase, purchaseSupabase, inventorySupabase } from "@/lib/supabase"
-import { cn } from "@/lib/utils"
+import { cn, formatDateTime } from "@/lib/utils"
 
 // --- Configuration ---
 const ACTUAL_PRODUCTION_TABLE = "actual_production"
@@ -177,6 +177,7 @@ interface HistoryCostingItem {
   partyName: string
   quantityOfFG: number
   costingAmount: number
+  planned3: string
   costingDate: string
   completeDetails?: CompleteProductionDetails
 }
@@ -205,7 +206,8 @@ const HISTORY_COLUMNS_META = [
   { header: "Firm Name", dataKey: "firmName", toggleable: true },
   { header: "Party Name", dataKey: "partyName", toggleable: true },
   ...HISTORY_RAW_MATERIAL_COLUMNS,
-  { header: "Costing Date", dataKey: "costingDate", toggleable: true },
+  { header: "Planned Date", dataKey: "planned3", toggleable: true },
+  { header: "Actual Date", dataKey: "costingDate", toggleable: true },
   { header: "Costing Amount", dataKey: "costingAmount", toggleable: true, alwaysVisible: true },
 ]
 
@@ -514,25 +516,25 @@ export default function CostingPage() {
       costingAmount: Number(row["Costing Amount"] || 0),
       colorCondition: String(row["Color Condition"] || ""),
       orderNo: String(row["Order No."] || ""),
-      planned1: formatDateValue(row["Planned1"]),
-      actual1: formatDateTimeValue(row["Actual1"]),
+      planned1: formatDateTime(row["Planned1"]) || "N/A",
+      actual1: formatDateTime(row["Actual1"]) || "N/A",
       status: String(row["Status"] || ""),
       actualQty1: String(row["Qty"] || ""),
-      planned2: formatDateValue(row["Planned2"]),
-      actual2: formatDateTimeValue(row["Actual2"]),
+      planned2: formatDateTime(row["Planned2"]) || "N/A",
+      actual2: formatDateTime(row["Actual2"]) || "N/A",
       timeDelay2: String(row["Time Delay2"] || ""),
       remarks: String(row["Remarks"] || ""),
-      planned3: formatDateValue(row["Planned3"]),
-      actual3: formatDateTimeValue(row["Actual3"]),
+      planned3: formatDateTime(row["Planned3"]) || "N/A",
+      actual3: formatDateTime(row["Actual3"]) || "N/A",
       costingAmount2: String(row["Costing Amount"] || ""),
-      planned4: formatDateValue(row["Planned4"]),
-      actual4: formatDateTimeValue(row["Actual4"]),
+      planned4: formatDateTime(row["Planned4"]) || "N/A",
+      actual4: formatDateTime(row["Actual4"]) || "N/A",
       remarks1_2: String(row["Remarks2"] || ""),
-      planned5: formatDateValue(row["Planned5"]),
-      actual5: formatDateTimeValue(row["Actual5"]),
+      planned5: formatDateTime(row["Planned5"]) || "N/A",
+      actual5: formatDateTime(row["Actual5"]) || "N/A",
       remarks2: String(row["Remarks3"] || ""),
-      planned6: formatDateValue(row["Planned6"]),
-      actual6: formatDateTimeValue(row["Actual6"]),
+      planned6: formatDateTime(row["Planned6"]) || "N/A",
+      actual6: formatDateTime(row["Actual6"]) || "N/A",
       remarks3: String(row["Remarks4"] || ""),
     }
   }
@@ -638,7 +640,7 @@ export default function CostingPage() {
           firmName: String(row["FIRM Name"] || jobCard?.["Firm Name"] || ""),
           partyName: String(row["Party Name"] || jobCard?.["Party Name"] || ""),
           quantityOfFG: Number(row["Quantity Of FG"] || jobCard?.["Quantity"] || 0),
-          planned3: formatDateValue(row["Planned8"]),
+          planned3: formatDateTime(row["Planned8"]) || "N/A",
           completeDetails: processCompleteDetails(row),
         }
       }
@@ -720,7 +722,7 @@ export default function CostingPage() {
             ...item,
             ...rmFields,
             costingAmount: Number(row["Costing Amount"] || 0),
-            costingDate: formatDateTimeValue(row["Actual8"]),
+            costingDate: formatDateTime(row["Actual8"]) || "N/A",
           }
         })
         .sort((a: any, b: any) => new Date(b.costingDate).getTime() - new Date(a.costingDate).getTime())
@@ -1471,7 +1473,7 @@ export default function CostingPage() {
                             "Job Card No.", "Delivery Order No.", "Product Name", "Quantity (FG)",
                             "Firm Name", "Party Name",
                             ...rmHeaders,
-                            "Costing Date", "Costing Amount"
+                            "Planned Date", "Actual Date", "Costing Amount"
                           ]
                           const rows = filteredHistory.map((item: any) => {
                             const rmCells: string[] = []
@@ -1490,6 +1492,7 @@ export default function CostingPage() {
                               item.firmName || "",
                               item.partyName || "",
                               ...rmCells,
+                              item.planned3 || "",
                               item.costingDate || "",
                               item.costingAmount || ""
                             ].map((v: any) => `"${String(v).replace(/"/g, '""')}"`).join(",")

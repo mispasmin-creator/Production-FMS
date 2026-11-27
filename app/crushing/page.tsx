@@ -4,6 +4,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLab
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { format } from 'date-fns';
+import { formatDateTime } from '@/lib/utils';
 import {
     Loader2,
     AlertTriangle,
@@ -207,7 +208,9 @@ export default function Step5List() {
     const [summaryInputProduct, setSummaryInputProduct] = useState('ALL');
     const [summaryOutputProduct, setSummaryOutputProduct] = useState('ALL');
     const [submittedIds, setSubmittedIds] = useState<Set<number>>(new Set());
-    
+    // Crushing id -> time it was submitted to Tally Entry (the history "Actual Date")
+    const [submittedAt, setSubmittedAt] = useState<Map<number, string>>(new Map());
+
     // Inline edit states for Processing Cost
     const [editingCostIndex, setEditingCostIndex] = useState<number | null>(null);
     const [costInput, setCostInput] = useState("");
@@ -262,7 +265,7 @@ export default function Step5List() {
             const [crushingResult, masterResult, semiActualResult] = await Promise.all([
                 supabase.from('crushing_actual').select('*').order('id', { ascending: false }),
                 supabase.from('master').select('*'),
-                supabase.from('semi_actual').select('"S No."').like('"S No."', 'CR-%')
+                supabase.from('semi_actual').select('"S No.", "Timestamp"').like('"S No."', 'CR-%')
             ]);
 
             if (crushingResult.error) throw crushingResult.error;
@@ -273,16 +276,20 @@ export default function Step5List() {
             const masterRows = masterResult.data || [];
 
             const submittedSet = new Set<number>();
+            const submittedAtMap = new Map<number, string>();
             if (semiActualResult.data) {
                 semiActualResult.data.forEach((row: any) => {
                     const sNoVal = String(row['S No.'] || '');
                     const match = sNoVal.match(/^CR-(\d+)$/);
                     if (match) {
-                        submittedSet.add(parseInt(match[1], 10));
+                        const crushingId = parseInt(match[1], 10);
+                        submittedSet.add(crushingId);
+                        if (row['Timestamp']) submittedAtMap.set(crushingId, String(row['Timestamp']));
                     }
                 });
             }
             setSubmittedIds(submittedSet);
+            setSubmittedAt(submittedAtMap);
 
             // Process Crushing Actual records
             const records: CrushingRecord[] = crushingRows.map((row: any) => ({
@@ -425,6 +432,18 @@ export default function Step5List() {
         }
         return true;
     };
+
+    // History tab gets an extra "Actual Date" column right after "Date".
+    const crushingColumns = useMemo(() => {
+        if (activeTab !== 'history') return CRUSHING_COLUMNS_META;
+        const dateIdx = CRUSHING_COLUMNS_META.findIndex(c => c.dataKey === 'date');
+        return [
+            ...CRUSHING_COLUMNS_META.slice(0, dateIdx + 1),
+            { header: "Planned Date", dataKey: "plannedDate" },
+            { header: "Actual Date", dataKey: "actualDate" },
+            ...CRUSHING_COLUMNS_META.slice(dateIdx + 1),
+        ];
+    }, [activeTab]);
 
     const historyRecords = useMemo(() => {
         let data = crushingRecords.filter(item => submittedIds.has(item._rowIndex));
@@ -771,6 +790,7 @@ export default function Step5List() {
 
             if (insertError) throw insertError;
 
+            setSubmittedAt(prev => new Map(prev).set(record._rowIndex, new Date().toISOString()));
             setIsSubmittedToTally(true);
             setSubmittedIds(prev => {
                 const next = new Set(prev);
@@ -1117,7 +1137,7 @@ export default function Step5List() {
                         <Table>
                             <TableHeader className="bg-slate-50">
                                 <TableRow>
-                                    {CRUSHING_COLUMNS_META.map((col) => (
+                                    {crushingColumns.map((col) => (
                                         <TableHead key={col.dataKey} className="whitespace-nowrap text-xs font-semibold">
                                             {col.header}
                                         </TableHead>
@@ -1140,6 +1160,20 @@ export default function Step5List() {
                                                     {formatDisplayDate(record.dateOfProduction)}
                                                 </div>
                                             </TableCell>
+
+                                            {/* Planned Date (history only) = when the crushing entry was made */}
+                                            {activeTab === 'history' && (
+                                                <TableCell className="whitespace-nowrap text-sm text-slate-600">
+                                                    {formatDateTime(record.timestamp) || '-'}
+                                                </TableCell>
+                                            )}
+
+                                            {/* Actual Date (history only) */}
+                                            {activeTab === 'history' && (
+                                                <TableCell className="whitespace-nowrap text-sm text-slate-600">
+                                                    {formatDateTime(submittedAt.get(record._rowIndex)) || '-'}
+                                                </TableCell>
+                                            )}
 
                                             {/* Firm Name */}
                                             <TableCell className="whitespace-nowrap">
@@ -1260,7 +1294,7 @@ export default function Step5List() {
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={CRUSHING_COLUMNS_META.length} className="h-32 text-center text-slate-400">
+                                        <TableCell colSpan={crushingColumns.length} className="h-32 text-center text-slate-400">
                                             No crushing records found
                                         </TableCell>
                                     </TableRow>

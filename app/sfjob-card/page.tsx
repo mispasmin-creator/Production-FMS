@@ -343,6 +343,19 @@ export default function SFJobCardPage() {
     const pendingOrders = productionData.filter(isOrderPending);
     const historyOrders = jobCardData;
 
+    // A job card's planned date = the planned date of the production order it was made from.
+    const productionPlannedFor = useMemo(() => {
+        const byId = new Map<number, string>();
+        const bySfNo = new Map<string, string>();
+        productionData.forEach((p) => {
+            if (!p.planned) return;
+            byId.set(p._rowIndex, p.planned);
+            if (p.sfSrNo) bySfNo.set(p.sfSrNo, p.planned);
+        });
+        return (job: SemiJobCardRecord) =>
+            (job.productionId ? byId.get(job.productionId) : undefined) || bySfNo.get(job.sfSrNo) || '';
+    }, [productionData]);
+
     const filteredPending = useMemo(() => {
         let data = pendingOrders;
         if (firmFilter.length > 0) {
@@ -602,7 +615,8 @@ export default function SFJobCardPage() {
                                     <TableHeader className="bg-slate-50">
                                         <TableRow>
                                             <TableHead className="whitespace-nowrap text-xs font-semibold">ID</TableHead>
-                                            <TableHead className="whitespace-nowrap text-xs font-semibold">Timestamp</TableHead>
+                                            <TableHead className="whitespace-nowrap text-xs font-semibold">Planned Date</TableHead>
+                                            <TableHead className="whitespace-nowrap text-xs font-semibold">Actual Date</TableHead>
                                             <TableHead className="whitespace-nowrap text-xs font-semibold">Firm Name</TableHead>
                                             <TableHead className="whitespace-nowrap text-xs font-semibold">SJC Sr. No.</TableHead>
                                             <TableHead className="whitespace-nowrap text-xs font-semibold">SF Sr. No.</TableHead>
@@ -618,6 +632,9 @@ export default function SFJobCardPage() {
                                             <TableRow key={`history-${job.sjcSrNo}-${index}`} className="hover:bg-olive-50/40">
                                                 <TableCell className="whitespace-nowrap text-sm font-medium text-slate-500">
                                                     {job._rowIndex}
+                                                </TableCell>
+                                                <TableCell className="whitespace-nowrap text-xs text-slate-500">
+                                                    {productionPlannedFor(job) || '-'}
                                                 </TableCell>
                                                 <TableCell className="whitespace-nowrap text-xs text-slate-500">
                                                     {job.timestamp || '-'}

@@ -126,7 +126,8 @@ const PENDING_COLUMNS_META = [
 ]
 
 const HISTORY_COLUMNS_META = [
-  { header: "Completed At", dataKey: "chemicalTestCompletedAt", toggleable: true },
+  { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
+  { header: "Actual Date", dataKey: "chemicalTestCompletedAt", toggleable: true },
   { header: "ID", dataKey: "productionId", toggleable: true },
   { header: "Job Card No.", dataKey: "jobCardNo", alwaysVisible: true, toggleable: false },
   { header: "Firm Name", dataKey: "firmName", toggleable: true },
@@ -272,7 +273,7 @@ export default function ChemicalTestPage() {
         if (orderNo) {
           const costingInfo = {
             productName,
-            plannedDate: row["Planned 4"] ? format(new Date(row["Planned 4"]), "dd/MM/yyyy") : "",
+            plannedDate: row["Planned 4"] ? format(new Date(row["Planned 4"]), "dd/MM/yyyy HH:mm:ss") : "",
           }
           costingDataMap.set(makeOrderProductKey(orderNo, productName), costingInfo)
           if (!costingDataMap.has(normalizeKey(orderNo))) costingDataMap.set(normalizeKey(orderNo), costingInfo)
@@ -345,7 +346,7 @@ export default function ChemicalTestPage() {
             expectedDeliveryDate: productionRow?.["Expected Delivery Date"] ? format(new Date(productionRow["Expected Delivery Date"]), "dd/MM/yyyy") : "",
             priority: String(productionRow?.["Priority"] || ""),
             dateOfProduction: row["Date Of Production"] ? format(new Date(row["Date Of Production"]), "dd/MM/yyyy") : "",
-            plannedDate: row["Planned3"] ? format(new Date(row["Planned3"]), "dd/MM/yyyy") : "",
+            plannedDate: row["Planned3"] ? format(new Date(row["Planned3"]), "dd/MM/yyyy HH:mm:ss") : "",
             shift: jobCard ? String(jobCard["Shift"] || "") : "",
             rawMaterials: materials,
             machineHours: String(row["Machine Running hour"] || "-").trim(),
@@ -400,7 +401,8 @@ export default function ChemicalTestPage() {
             ironPercentage: String(row["IronPct"] || ""),
             silicaPercentage: String(row["SilicaPct"] || ""),
             calciumPercentage: String(row["CalciumPct"] || ""),
-            chemicalTestCompletedAt: row["Actual3"] ? format(new Date(row["Actual3"]), "dd/MM/yy HH:mm") : "",
+            chemicalTestCompletedAt: row["Actual3"] ? format(new Date(row["Actual3"]), "dd/MM/yyyy HH:mm:ss") : "",
+            plannedDate: row["Planned3"] ? format(new Date(row["Planned3"]), "dd/MM/yyyy HH:mm:ss") : "",
           }
         })
         .sort((a, b) => new Date(b.chemicalTestCompletedAt).getTime() - new Date(a.chemicalTestCompletedAt).getTime())

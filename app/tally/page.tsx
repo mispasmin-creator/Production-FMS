@@ -174,21 +174,21 @@ export default function TallyPage() {
           costingAmount: Number(row["Costing Amount"] || 0),
           colorCondition: String(row["Color Condition"] || ""),
           orderNo: String(row["Order No."] || ""),
-          planned1: formatDateForDisplay(row.Planned1, "dd/MM/yy"),
-          actual1: formatDateForDisplay(row.Actual1, "dd/MM/yy"),
+          planned1: formatDateForDisplay(row.Planned1, "dd/MM/yyyy HH:mm:ss"),
+          actual1: formatDateForDisplay(row.Actual1, "dd/MM/yyyy HH:mm:ss"),
           status: String(row.Status || ""),
           actualQty1: String(row.Qty || ""), 
-          planned2: formatDateForDisplay(row.Planned2, "dd/MM/yy"),
-          actual2: formatDateForDisplay(row.Actual2, "dd/MM/yy"),
-          actual3: formatDateForDisplay(row.Actual3, "dd/MM/yy"),
-          actual4: formatDateForDisplay(row.Actual4, "dd/MM/yy"),
-          planned9: formatDateForDisplay(row.Planned9, "dd/MM/yy"),
-          actual9: formatDateForDisplay(row.Actual9, "dd/MM/yy"),
+          planned2: formatDateForDisplay(row.Planned2, "dd/MM/yyyy HH:mm:ss"),
+          actual2: formatDateForDisplay(row.Actual2, "dd/MM/yyyy HH:mm:ss"),
+          actual3: formatDateForDisplay(row.Actual3, "dd/MM/yyyy HH:mm:ss"),
+          actual4: formatDateForDisplay(row.Actual4, "dd/MM/yyyy HH:mm:ss"),
+          planned9: formatDateForDisplay(row.Planned9, "dd/MM/yyyy HH:mm:ss"),
+          actual9: formatDateForDisplay(row.Actual9, "dd/MM/yyyy HH:mm:ss"),
           timeDelay2: String(row.TimeDelay2 || ""),
           remarks: String(row.Remarks || ""),
           checkStatus: String(row.Status || "N/A"),
           checkTimestamp: formatDateForDisplay(row.Planned2, "dd/MM/yy HH:mm"),
-          tallyTimestamp: row.TallyActual ? formatDateForDisplay(row.TallyActual, "dd/MM/yy HH:mm") : null,
+          tallyTimestamp: row.TallyActual ? formatDateForDisplay(row.TallyActual, "dd/MM/yyyy HH:mm:ss") : null,
           tallyRemarks: String(row.TallyRemarks || ""),
           costingAmount2: "", 
         }
@@ -339,6 +339,11 @@ export default function TallyPage() {
       render: (tally: ActualProductionItem) => tally.quantityOfFG
     },
     {
+      header: "Planned Date",
+      key: "planned9",
+      render: (tally: ActualProductionItem) => tally.planned9 || "-"
+    },
+    {
       header: "Status",
       key: "status",
       render: (tally: ActualProductionItem) => <Badge variant="default">{tally.status}</Badge>,
@@ -377,7 +382,12 @@ export default function TallyPage() {
       render: (tally: ActualProductionItem) => tally.quantityOfFG
     },
     {
-      header: "Tally Date",
+      header: "Planned Date",
+      key: "planned9",
+      render: (tally: ActualProductionItem) => tally.planned9 || "-"
+    },
+    {
+      header: "Actual Date",
       key: "tallyTimestamp",
       render: (tally: ActualProductionItem) => tally.tallyTimestamp || "N/A"
     },

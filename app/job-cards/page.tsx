@@ -67,6 +67,7 @@ interface JobCard {
   shift: string
   notes: string
   createdAt: string
+  plannedDate?: string
   totalMade: number
   cancelQty?: number
   cancelRemarks?: string
@@ -108,7 +109,8 @@ const PENDING_ORDERS_COLUMNS_META = [
 ]
 
 const HISTORY_COLUMNS_META = [
-  { header: "Timestamp", dataKey: "createdAt", toggleable: true, alwaysVisible: true },
+  { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
+  { header: "Actual Date", dataKey: "createdAt", toggleable: true, alwaysVisible: true },
   { header: "ID", dataKey: "productionId", toggleable: true, alwaysVisible: true },
   { header: "Order Line ID", dataKey: "orderReceiptId", toggleable: true },
   { header: "Job Card No.", dataKey: "jobCardNo", toggleable: true, alwaysVisible: true },
@@ -352,7 +354,15 @@ export default function JobCardsPage() {
           orderQuantity: orderQty,
           expectedDeliveryDate: prodRow && prodRow["Expected Delivery Date"] ? format(new Date(prodRow["Expected Delivery Date"]), "dd/MM/yyyy") : "",
           productRate: prodRow && prodRow["product_rate"] ? Number(prodRow["product_rate"]) : Number(row["SELLING PRICE"] || 0),
-          plannedDate: row["Planned 2"] ? format(new Date(row["Planned 2"]), "dd/MM/yy") : "",
+          // Planned = when the item reached Job Cards: sample test passed (if one was
+          // required) or Management approved it. "Planned 2" is kept as a fallback.
+          plannedDate: (() => {
+            const reachedAt =
+              (row["Management Approval Type"] === "Make a sample Test" ? row["Sample Test Completed At"] : null) ||
+              row["Management Approved At"] ||
+              row["Planned 2"]
+            return reachedAt ? format(new Date(reachedAt), "dd/MM/yyyy HH:mm:ss") : ""
+          })(),
           priority: prodRow ? String(prodRow["Priority"] || "") : "",
           totalMade: totalMadeSum,
           cancelQty: cancelQtySum,
@@ -367,6 +377,21 @@ export default function JobCardsPage() {
           return false;
         }
         return true;
+      })
+
+      // Planned date of a job card = when its order reached Job Cards (same rule as the
+      // pending tab): sample test passed (if one was required), else Management approval.
+      const costingReachedAt = (c: any) =>
+        (c?.["Management Approval Type"] === "Make a sample Test" ? c?.["Sample Test Completed At"] : null) ||
+        c?.["Management Approved At"] || c?.["Planned 2"] || null
+      const costingByOrderReceiptId = new Map<number, any>()
+      const costingByDoProduct = new Map<string, any>()
+      ;[...allCostingData].sort((a: any, b: any) => Number(a.id) - Number(b.id)).forEach((c: any) => {
+        if (!costingReachedAt(c)) return
+        if (c["Order Receipt Id"] !== null && c["Order Receipt Id"] !== undefined) {
+          costingByOrderReceiptId.set(Number(c["Order Receipt Id"]), c)
+        }
+        costingByDoProduct.set(`${normalizeKey(c["Order No."])}::${normalizeKey(c["product name"])}`, c)
       })
 
       // Process job cards history
@@ -422,6 +447,14 @@ export default function JobCardsPage() {
             totalMade: totalMade,
             notes: String(row["Notes"] || ""),
             createdAt: createdAt ? format(createdAt, "dd/MM/yyyy HH:mm:ss") : "",
+            plannedDate: (() => {
+              const orderReceiptId = productionRow?.["Order Receipt Id"]
+              const costingRow =
+                (orderReceiptId !== null && orderReceiptId !== undefined ? costingByOrderReceiptId.get(Number(orderReceiptId)) : undefined) ||
+                costingByDoProduct.get(`${normalizeKey(row["Delivery Order No."])}::${normalizeKey(row["Product Name"])}`)
+              const reachedAt = costingReachedAt(costingRow)
+              return reachedAt ? format(new Date(reachedAt), "dd/MM/yyyy HH:mm:ss") : ""
+            })(),
             expectedDeliveryDate: productionRow && productionRow["Expected Delivery Date"] 
               ? format(new Date(productionRow["Expected Delivery Date"]), "dd/MM/yyyy") 
               : "",

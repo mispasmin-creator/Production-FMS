@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import { formatDateTime } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 
 export const SEMI_PRODUCTION_TABLE = "semi_production";
@@ -36,7 +37,7 @@ export const toDisplayDate = (value: unknown): string => {
 export const toDisplayTimestamp = (value: unknown): string => {
   if (!value) return "";
   const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? String(value) : format(date, "dd/MM/yy HH:mm:ss");
+  return Number.isNaN(date.getTime()) ? String(value) : format(date, "dd/MM/yyyy HH:mm:ss");
 };
 
 export const mapSemiProduction = (row: any) => ({
@@ -51,8 +52,8 @@ export const mapSemiProduction = (row: any) => ({
   pending: row["Pending"] === null || row["Pending"] === undefined ? toNumber(row["Qty"]) : toNumber(row["Pending"]),
   cancelOrder: row["Cancel Order"] === null || row["Cancel Order"] === undefined || row["Cancel Order"] === false ? "0" : String(row["Cancel Order"]),
   status: String(row["Status"] || ""),
-  planned: toDisplayDate(row["Planned"]),
-  actual: toDisplayDate(row["Actual"]),
+  planned: formatDateTime(row["Planned"]),
+  actual: formatDateTime(row["Actual"]),
   firmName: String(row["Firm name"] || ""),
   reason: String(row["Reason"] || ""),
 });
@@ -67,8 +68,8 @@ export const mapSemiJobCard = (row: any) => ({
   productName: String(row["Product Name"] || ""),
   qty: toNumber(row["Qty"]),
   dateOfProduction: toDisplayDate(row["Date Of Production"]),
-  planned: toDisplayDate(row["Planned"]),
-  actual: toDisplayDate(row["Actual"]),
+  planned: formatDateTime(row["Planned"]),
+  actual: formatDateTime(row["Actual"]),
   actualMade: toNumber(row["Actual Made"]),
   pending: toNumber(row["Pending"]),
   status: String(row["Status"] || ""),
@@ -131,13 +132,13 @@ export const mapSemiActual = (row: any) => ({
   machineRunning: toNumber(row["Machine Running"]),
   sfProductionNo: String(row["Semi Finished Production No."] || ""),
   semiFinishedProductionNo: String(row["Semi Finished Production No."] || ""),
-  planned1: toDisplayDate(row["Planned1"]),
-  actual1: toDisplayDate(row["Actual1"]),
+  planned1: formatDateTime(row["Planned1"]),
+  actual1: formatDateTime(row["Actual1"]),
   timeDelay1: String(row["Time Delay1"] || ""),
   status: String(row["Status"] || ""),
   actualQty1: toNumber(row["Actual Qty1"]),
-  planned2: toDisplayDate(row["Planned2"]),
-  actual2: toDisplayDate(row["Actual2"]),
+  planned2: formatDateTime(row["Planned2"]),
+  actual2: formatDateTime(row["Actual2"]),
   timeDelay2: String(row["Time Delay2"] || ""),
   actualQty2: toNumber(row["Final Qty"]),
   finalQty: toNumber(row["Final Qty"]),

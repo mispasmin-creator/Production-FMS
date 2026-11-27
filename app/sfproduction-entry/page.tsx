@@ -687,6 +687,19 @@ export default function SemiActualProductionPage() {
         return [...semiActualData, ...cancelledHistoryData];
     }, [semiActualData, cancelledHistoryData]);
 
+    // A production entry's planned date = the planned date of its job card.
+    const jobPlannedFor = useMemo(() => {
+        const byId = new Map<number, string>();
+        const bySjcNo = new Map<string, string>();
+        jobCardData.forEach((j) => {
+            if (!j.planned) return;
+            byId.set(j._rowIndex, j.planned);
+            if (j.sjcSrNo) bySjcNo.set(j.sjcSrNo, j.planned);
+        });
+        return (entry: SemiActualRecord) =>
+            (entry.jobCardId ? byId.get(entry.jobCardId) : undefined) || bySjcNo.get(entry.semiFinishedJobCardNo) || '';
+    }, [jobCardData]);
+
     const uniqueHistoryProducts = useMemo(() => {
         const set = new Set<string>();
         combinedHistoryData.forEach(item => {
@@ -1246,7 +1259,7 @@ export default function SemiActualProductionPage() {
                                             </td>
                                             <td className="px-6 py-3.5">
                                                 {job.planned ? (
-                                                    <span className="text-sm text-slate-600">{formatDisplayDate(job.planned)}</span>
+                                                    <span className="text-sm text-slate-600">{job.planned}</span>
                                                 ) : (
                                                     <span className="text-slate-400 text-xs">-</span>
                                                 )}
@@ -1283,7 +1296,8 @@ export default function SemiActualProductionPage() {
                                     <tr className="border-b border-slate-100">
                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">Action</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">S No.</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">Timestamp</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">Planned Date</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">Actual Date</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">Firm Name</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">SJC No.</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wide">SF No.</th>
@@ -1315,6 +1329,7 @@ export default function SemiActualProductionPage() {
                                             <td className="px-6 py-3.5">
                                                 <span className="text-sm font-semibold text-olive-600">{entry.sNo}</span>
                                             </td>
+                                            <td className="px-6 py-3.5 text-xs text-slate-400 whitespace-nowrap">{jobPlannedFor(entry) || '-'}</td>
                                             <td className="px-6 py-3.5 text-xs text-slate-400 whitespace-nowrap">{entry.timestamp}</td>
                                             <td className="px-6 py-3.5 text-sm font-medium text-slate-800">{entry.firmName}</td>
                                             <td className="px-6 py-3.5 text-sm font-medium text-slate-700">{entry.semiFinishedJobCardNo}</td>

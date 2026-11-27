@@ -149,7 +149,7 @@ const HISTORY_COLUMNS_META = [
   { header: "Product Name", dataKey: "productName", toggleable: true },
   { header: "Delivery Order No.", dataKey: "deliveryOrderNo", toggleable: true },
   { header: "Planned Date", dataKey: "plannedDate", toggleable: true },
-  { header: "Timestamp", dataKey: "timestamp", toggleable: true },
+  { header: "Actual Date", dataKey: "timestamp", toggleable: true },
   { header: "Quantity", dataKey: "quantity", toggleable: true },
   { header: "Test Status", dataKey: "testStatus", toggleable: true },
   { header: "Date of Test", dataKey: "dateOfTest", toggleable: true },
@@ -437,7 +437,7 @@ export default function LabTesting1Page() {
             rm1: row["RM1"] ? String(row["RM1"]) : "",
             aluminaPercentage: row["Alumina Percentage %"] ? String(row["Alumina Percentage %"]) : "",
             ironPercentage: row["Iron Percentage %"] ? String(row["Iron Percentage %"]) : "",
-            plannedDate: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yyyy") : "",
+            plannedDate: row["Planned 1"] ? format(new Date(row["Planned 1"]), "dd/MM/yyyy HH:mm:ss") : "",
           }
           costingDataMap.set(makeOrderProductKey(orderNo, productName), costingInfo)
           if (!costingDataByOrder.has(orderNo)) costingDataByOrder.set(orderNo, [])
@@ -577,7 +577,7 @@ export default function LabTesting1Page() {
             rm1: costingData.rm1 || "-",
             aluminaPercentage: costingData.aluminaPercentage || "-",
             ironPercentage: costingData.ironPercentage || "-",
-            plannedDate: row.planned3 ? format(new Date(row.planned3), "dd/MM/yyyy") : (costingData.plannedDate || "-"),
+            plannedDate: row.planned1 ? format(new Date(row.planned1), "dd/MM/yyyy HH:mm:ss") : "-",
             firmName: String(row.firmName || jobCard?.["Firm Name"] || ""),
           }
         })
@@ -641,7 +641,7 @@ export default function LabTesting1Page() {
             rm1: costingData.rm1 || "-",
             aluminaPercentage: costingData.aluminaPercentage || "-",
             ironPercentage: costingData.ironPercentage || "-",
-            plannedDate: costingData.plannedDate || "-",
+            plannedDate: row.planned1 ? format(new Date(row.planned1), "dd/MM/yyyy HH:mm:ss") : "-",
             firmName: String(row.firmName || jobCard?.["Firm Name"] || ""),
             labTest1Remarks: String(row.labTest1Remarks || ""),
           }

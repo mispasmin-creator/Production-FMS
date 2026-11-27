@@ -124,6 +124,8 @@ const HISTORY_COLUMNS_META = [
     { header: "Qty", dataKey: "qty" },
     { header: "Stage 1", dataKey: "stage1" },
     { header: "Stage 2", dataKey: "stage2" },
+    { header: "Planned Date", dataKey: "plannedDate" },
+    { header: "Actual Date", dataKey: "actualDate" },
     { header: "Supervisor", dataKey: "supervisor" },
     { header: "Status", dataKey: "status" },
 ];
@@ -594,7 +596,7 @@ export default function Step4List() {
                                                 <TableCell className="whitespace-nowrap">
                                                     <div className="flex items-center text-sm text-slate-600">
                                                         <Calendar className="h-3 w-3 mr-1 text-slate-400" />
-                                                        {formatDisplayDate(record.planned1)}
+                                                        {(record.planned1 || '-')}
                                                     </div>
                                                 </TableCell>
                                             )}
@@ -602,17 +604,23 @@ export default function Step4List() {
                                                 <>
                                                     <TableCell className="whitespace-nowrap">
                                                         <div className="flex items-center gap-2 text-xs">
-                                                            <span className="text-slate-400">{formatDisplayDate(record.planned1)}</span>
+                                                            <span className="text-slate-400">{(record.planned1 || '-')}</span>
                                                             <ArrowRight className="h-3 w-3 text-olive-400" />
-                                                            <span className="font-medium text-olive-600">{formatDisplayDate(record.actual1)}</span>
+                                                            <span className="font-medium text-olive-600">{(record.actual1 || '-')}</span>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell className="whitespace-nowrap">
                                                         <div className="flex items-center gap-2 text-xs">
-                                                            <span className="text-slate-400">{formatDisplayDate(record.planned2)}</span>
+                                                            <span className="text-slate-400">{(record.planned2 || '-')}</span>
                                                             <ArrowRight className="h-3 w-3 text-blue-400" />
-                                                            <span className="font-medium text-blue-600">{formatDisplayDate(record.actual2)}</span>
+                                                            <span className="font-medium text-blue-600">{(record.actual2 || '-')}</span>
                                                         </div>
+                                                    </TableCell>
+                                                    <TableCell className="whitespace-nowrap text-sm text-slate-600">
+                                                        {record.planned2 || '-'}
+                                                    </TableCell>
+                                                    <TableCell className="whitespace-nowrap text-sm font-medium text-slate-700">
+                                                        {record.actual2 || '-'}
                                                     </TableCell>
                                                 </>
                                             )}
@@ -820,17 +828,17 @@ export default function Step4List() {
                                     <div>
                                         <p className="text-xs text-slate-400 font-medium mb-1">Stage 1</p>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm text-slate-400">{formatDisplayDate(selectedRecord.planned1)}</span>
+                                            <span className="text-sm text-slate-400">{(selectedRecord.planned1 || '-')}</span>
                                             <ArrowRight className="h-3 w-3 text-olive-400" />
-                                            <span className="text-sm font-medium text-olive-600">{formatDisplayDate(selectedRecord.actual1)}</span>
+                                            <span className="text-sm font-medium text-olive-600">{(selectedRecord.actual1 || '-')}</span>
                                         </div>
                                     </div>
                                     <div>
                                         <p className="text-xs text-slate-400 font-medium mb-1">Stage 2</p>
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm text-slate-400">{formatDisplayDate(selectedRecord.planned2)}</span>
+                                            <span className="text-sm text-slate-400">{(selectedRecord.planned2 || '-')}</span>
                                             <ArrowRight className="h-3 w-3 text-blue-400" />
-                                            <span className="text-sm font-medium text-blue-600">{formatDisplayDate(selectedRecord.actual2)}</span>
+                                            <span className="text-sm font-medium text-blue-600">{(selectedRecord.actual2 || '-')}</span>
                                         </div>
                                     </div>
                                 </div>
